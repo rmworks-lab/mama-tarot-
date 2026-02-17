@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ママのための感情整理タロット</title>
+    <meta name="description" content="子育て中のママへ。今の気持ちに合わせてタロットを1枚引いて、心を整理するヒントをお届けします。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #D4A5A5;
+            /* Softer Rose */
+            --accent-color: #FFB7B2;
+            /* Pastel Pink */
+            --bg-color: #FFF5F7;
+            /* Soft Pink Background */
+            --text-color: #5D5454;
+            /* Warm Dark Grey */
+            --card-bg: #FFFFFF;
+            --shadow: 0 8px 30px rgba(212, 165, 165, 0.15);
+            --radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 183, 178, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 183, 178, 0.1) 0%, transparent 20%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        header {
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            letter-spacing: 0.05em;
+            text-shadow: 1px 1px 0px white;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #A68A8A;
+            font-weight: 400;
+        }
+
+        /* Category Selection */
+        .category-label {
+            display: block;
+            margin-bottom: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #8E7C7C;
+        }
+
+        .category-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .radio-input {
+            display: none;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            background: white;
+            border: 2px solid transparent;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+            font-size: 0.95rem;
+        }
+
+        .radio-input:checked+.radio-label {
+            background: white;
+            color: var(--primary-color);
+            border-color: var(--accent-color);
+            box-shadow: 0 8px 20px rgba(255, 183, 178, 0.3);
+            transform: scale(1.05);
+            font-weight: 700;
+        }
+
+        /* Draw Button */
+        .draw-btn-container {
+            margin-bottom: 40px;
+        }
+
+        .draw-btn {
+            background: linear-gradient(135deg, var(--accent-color), #FFD1DC);
+            color: white;
+            border: none;
+            padding: 18px 56px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(255, 183, 178, 0.5);
+            transition: all 0.3s ease;
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid white;
+        }
+
+        .draw-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(255, 183, 178, 0.6);
+        }
+
+        .draw-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .draw-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: scale(1) !important;
+        }
+
+        /* Result Section */
+        #result-section {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+            pointer-events: none;
+        }
+
+        #result-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .card-display {
+            width: 140px;
+            height: 210px;
+            background: white;
+            border: 2px solid #FFE4E1;
+            border-radius: 15px;
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            box-shadow: var(--shadow);
+            position: relative;
+            background-image:
+                linear-gradient(45deg, #fff 25%, transparent 25%),
+                linear-gradient(-45deg, #fff 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #fff 75%),
+                linear-gradient(-45deg, transparent 75%, #fff 75%);
+            background-size: 10px 10px;
+            background-color: #FFF9FA;
+        }
+
+        .card-display::before {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border: 1px dashed var(--accent-color);
+            border-radius: 10px;
+        }
+
+        .card-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: var(--primary-color);
+            background: white;
+            display: inline-block;
+            padding: 4px 20px;
+            border-radius: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .message-group {
+            text-align: left;
+            background: white;
+            padding: 28px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            border: 1px solid #FFF1F1;
+        }
+
+        .message-item {
+            margin-bottom: 24px;
+        }
+
+        .message-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-label {
+            font-size: 0.85em;
+            color: #C0A0A0;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            font-weight: 700;
+        }
+
+        .message-label::before {
+            content: '✨';
+            margin-right: 6px;
+            font-size: 0.9em;
+        }
+
+        .message-text {
+            font-size: 1rem;
+            color: #6D5B5B;
+            line-height: 1.8;
+        }
+
+        .disclaimer {
+            font-size: 0.75rem;
+            color: #C6ADAD;
+            margin-top: 40px;
+            padding: 0 20px;
+        }
+
+        /* Loading Animation */
+        .loader {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-bottom-color: #fff;
+            border-radius: 50%;
+            animation: rotation 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes rotation {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>ママのための<br>感情整理タロット</h1>
+            <p class="subtitle">お疲れさま。今の気持ちをカードに託してみてね。</p>
+        </header>
+
+        <section class="input-section">
+            <span class="category-label">今の気持ちに近いのは？</span>
+            <div class="category-group">
+                <input type="radio" name="feeling" id="tired" value="tired" class="radio-input" checked>
+                <label for="tired" class="radio-label">😵‍💫 疲れた</label>
+
+                <input type="radio" name="feeling" id="irritated" value="irritated" class="radio-input">
+                <label for="irritated" class="radio-label">😡 イライラ</label>
+
+                <input type="radio" name="feeling" id="anxious" value="anxious" class="radio-input">
+                <label for="anxious" class="radio-label">🥺 不安</label>
+
+                <input type="radio" name="feeling" id="lonely" value="lonely" class="radio-input">
+                <label for="lonely" class="radio-label">🍂 孤独</label>
+            </div>
+
+            <div class="draw-btn-container">
+                <button id="draw-btn" class="draw-btn">
+                    <span class="btn-text">魔法のカードを引く</span>
+                    <div class="loader"></div>
+                </button>
+            </div>
+        </section>
+
+        <section id="result-section">
+            <div class="card-display">
+                <span id="card-emoji">🃏</span>
+            </div>
+            <h2 id="card-name" class="card-name">The Fool</h2>
+
+            <div class="message-group">
+                <div class="message-item">
+                    <span class="message-label">今のあなたへのヒント</span>
+                    <p id="hint-text" class="message-text">...</p>
+                </div>
+                <div class="message-item">
+                    <span class="message-label">感情の受け止め方</span>
+                    <p id="handling-text" class="message-text">...</p>
+                </div>
+                <div class="message-item">
+                    <span class="message-label">今日やってみてほしいこと</span>
+                    <p id="action-text" class="message-text">...</p>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p class="disclaimer">※この占いは、気持ちの整理をお手伝いするものです。医療的な判断や法的な助言が必要な場合は専門機関へご相談くださいね🙂</p>
+        </footer>
+    </div>
+
+    <script>
+        const cards = [
+            {
+                number: 0,
+                name: "0. 愚者 (The Fool)",
+                emoji: "🤡",
+                messages: {
+                    tired: {
+                        hint: "「何もしない」贅沢を自分に許してあげて。責任感を少し置いて、ただの自分に戻る時間が必要です。",
+                        handling: "「ま、いっか」と呟いてみましょう。完璧じゃなくても、世界はちゃんと回ります。",
+                        action: "空を見上げて深呼吸してみて。5分だけスマホを置いてみるのもいいかも。"
+                    },
+                    irritated: {
+                        hint: "その怒りは、あなたが「頑張りすぎている」サインかも。もっと自由に、もっと適当で大丈夫です。",
+                        handling: "凝り固まったルールを手放しましょう。「こうあるべき」は、意外と思い込みかもしれません。",
+                        action: "好きな飲み物を買って、いつもと違う道を歩いて帰ってみて。"
+                    },
+                    anxious: {
+                        hint: "先のことを考えすぎていませんか？まだ起きていない未来より、今この瞬間の気楽さを大切に。",
+                        handling: "足元の小さな一歩だけで十分。計画通りにいかなくても、なんとかなるさと笑って。",
+                        action: "目的もなくブラブラ散歩してみて。気になるお店を覗いてみるのもおすすめ。"
+                    },
+                    lonely: {
+                        hint: "孤独感は、新しい自分が始まる前の静けさです。誰かと繋がる前に、まずは自分自身と仲良くして。",
+                        handling: "一人の時間は自由な時間。誰にも気兼ねせず、自分の心の声に耳を傾けてみましょう。",
+                        action: "昔好きだった音楽を聴いたり、一人カラオケで歌ってみたりして。"
+                    }
+                }
+            },
+            {
+                number: 1,
+                name: "1. 魔術師 (The Magician)",
+                emoji: "🪄",
+                messages: {
+                    tired: {
+                        hint: "疲れの中にも、工夫次第で楽しめる種があります。いつもの家事を、少しだけゲーム感覚に変えてみて。",
+                        handling: "道具や誰かの手を借りることを恐れないで。あなたには状況を変える魔法（知恵）があります。",
+                        action: "時短家電をリサーチしたり、新しいレシピをひとつ試してみて。"
+                    },
+                    irritated: {
+                        hint: "イライラはエネルギーの塊。その強い力を、怒りではなく「新しい何かを作る力」に向けてみて。",
+                        handling: "言葉選びを変えてみましょう。否定語より肯定語を使うだけで、状況が魔法のように変わります。",
+                        action: "今のモヤモヤをノートに書き出して、気持ちを整理してみて。"
+                    },
+                    anxious: {
+                        hint: "不安なのは、準備不足だと思っているからかも。でも大丈夫、必要なものはもう全て持っています。",
+                        handling: "「できること」に目を向けましょう。小さな一歩を踏み出せば、道は自然と開けます。",
+                        action: "手元にあるお気に入りの服で、新しい組み合わせを考えてみて。"
+                    },
+                    lonely: {
+                        hint: "自分から発信することで、世界と繋がれます。待っているだけでなく、魔法使いのように一歩踏み出して。",
+                        handling: "コミュニケーションの始まりは自分から。挨拶や感謝の言葉を、少し意識して伝えてみて。",
+                        action: "久しぶりの友人に「元気？」と短いメッセージを送ってみて。"
+                    }
+                }
+            },
+            {
+                number: 2,
+                name: "2. 女教皇 (The High Priestess)",
+                emoji: "📜",
+                messages: {
+                    tired: {
+                        hint: "身体より心が疲れているサイン。情報を遮断して、静かな自分だけの聖域を作りましょう。",
+                        handling: "感情を理性で抑え込まず、ただ静かに見つめる時間を。直感が癒しの答えを知っています。",
+                        action: "寝る前の10分間だけ、スマホを置いて静寂を楽しんでみて。"
+                    },
+                    irritated: {
+                        hint: "表面的な出来事に反応しすぎていませんか？一歩引いて、冷静に状況を観察する視点を持って。",
+                        handling: "「なぜイライラしたのか」を静かに自問自答して。本当の理由に気づけば、怒りは静まります。",
+                        action: "温かいハーブティーを、香りを楽しみながらゆっくり飲んでみて。"
+                    },
+                    anxious: {
+                        hint: "見えないものを恐れなくて大丈夫。あなたの直感は鋭く、危険を回避する力を持っています。",
+                        handling: "焦って答えを出そうとせず、時が来るのを待ちましょう。今は知識を蓄える時期です。",
+                        action: "気になっていた本を、パラパラと数ページだけ読んでみて。"
+                    },
+                    lonely: {
+                        hint: "一人の時間は、自分自身と深く対話するための神聖なギフトです。孤独ではなく、孤高を楽しんで。",
+                        handling: "誰かにわかってもらおうとしなくていい。あなた自身があなたの一番の理解者であれば十分です。",
+                        action: "5分間の瞑想や軽いストレッチで、自分の内側を感じてみて。"
+                    }
+                }
+            },
+            {
+                number: 3,
+                name: "3. 女帝 (The Empress)",
+                emoji: "👸",
+                messages: {
+                    tired: {
+                        hint: "母として頑張りすぎです。もっと自分を甘やかして、豊かさを受け取る許可を出しましょう。",
+                        handling: "「生産性」より「心地よさ」を優先して。肌触りの良いものや美味しいものがあなたを癒します。",
+                        action: "少し贅沢な入浴剤を使ったり、好きなスイーツを食べてみて。"
+                    },
+                    irritated: {
+                        hint: "余裕がないのは、愛が枯渇しているからかも。まずは自分自身に愛を注ぎ、満たしてあげて。",
+                        handling: "感情を爆発させる前に、深呼吸して自然の空気に触れて。母なる大地の優しさを思い出して。",
+                        action: "お部屋に一輪でもお花を飾って、眺めてみて。"
+                    },
+                    anxious: {
+                        hint: "不安にならなくても、あなたは愛されています。今ある幸せや豊かさに目を向けてみましょう。",
+                        handling: "結果を急がず、種が育つのを見守るように、ゆったりとした時間を過ごしてください。",
+                        action: "旬の果物を食べて、身体の中から旬のエネルギーを取り入れてみて。"
+                    },
+                    lonely: {
+                        hint: "寂しい時は、誰かに甘えてもいいのです。あなたは愛を与える人ですが、受け取る人でもあります。",
+                        handling: "優しさは循環します。自分から笑顔を見せれば、温かい愛が必ず返ってきます。",
+                        action: "家族や友人と、何気ない「美味しいね」の会話を楽しんでみて。"
+                    }
+                }
+            },
+            {
+                number: 4,
+                name: "4. 皇帝 (The Emperor)",
+                emoji: "👑",
+                messages: {
+                    tired: {
+                        hint: "全部自分で背負い込んでいませんか？上手に人に任せることができるのも、立派な力です。",
+                        handling: "役割分担を見直しましょう。家事や育児の「仕組み」を見直せば、負担は軽くなります。",
+                        action: "今日やることを書き出して、明日でもいいことを1つ消してみて。"
+                    },
+                    irritated: {
+                        hint: "思い通りにならないことへの怒りかも。でも他人は変えられません。自分の領域に集中を。",
+                        handling: "感情的にならず、淡々と事実だけを見るように心がけて。冷静さがあなたの武器です。",
+                        action: "背筋をシャンと伸ばして、王様のように堂々と座ってみて。"
+                    },
+                    anxious: {
+                        hint: "土台はしっかりしています。これまでの努力を信じて、どっしりと構えていてください。",
+                        handling: "ルールや習慣を味方につけて。決まったルーティンをこなすことが、心の安定を生みます。",
+                        action: "朝起きる時間や寝る時間を一定にして、生活リズムを整えてみて。"
+                    },
+                    lonely: {
+                        hint: "頼られることに疲れ、孤独を感じているのかも。弱音を見せられる安全な場所を見つけて。",
+                        handling: "強がらなくて大丈夫。責任ある立場の人ほど、本音を話せるパートナーが必要です。",
+                        action: "信頼できる専門家や経験者に、今の状況を相談してみて。"
+                    }
+                }
+            },
+            {
+                number: 5,
+                name: "5. 法王 (The Hierophant)",
+                emoji: "⛪",
+                messages: {
+                    tired: {
+                        hint: "「ちゃんとしなきゃ」という常識に縛られていませんか？世間の正解より、自分に優しい選択を。",
+                        handling: "信頼できる誰かの助言が救いになります。一人で悩まず、経験者に知恵を借りましょう。",
+                        action: "育児書を一度閉じて、身近な人に「最近どう？」と聞いてみて。"
+                    },
+                    irritated: {
+                        hint: "規律やマナーに厳しくなりすぎています。少しの「まあいいか」が、家族の笑顔に繋がります。",
+                        handling: "正論で論破するのではなく、相手の気持ちに寄り添う姿勢を。心の繋がりを思い出して。",
+                        action: "「ありがとう」を、いつもより少し心を込めて伝えてみて。"
+                    },
+                    anxious: {
+                        hint: "社会や伝統との繋がりを感じてください。あなたは一人ではなく、大きな輪の中に守られています。",
+                        handling: "昔ながらの知恵や習慣にヒントがありそう。先人のやり方を取り入れてみましょう。",
+                        action: "地元の神社にお参りしたり、地域の支援情報を調べてみて。"
+                    },
+                    lonely: {
+                        hint: "心が通じ合う仲間が必要です。同じ価値観を持つ人たちが集まる場所を探してみましょう。",
+                        handling: "精神的な支えを見つける時。学びの場やサークルなど、安心できる場所があります。",
+                        action: "興味のある習い事やコミュニティの体験に申し込んでみて。"
+                    }
+                }
+            },
+            {
+                number: 6,
+                name: "6. 恋人 (The Lovers)",
+                emoji: "👩‍❤️‍👨",
+                messages: {
+                    tired: {
+                        hint: "選択肢が多すぎて疲れているのかも。直感で「ワクワクする方」を選べばそれが正解です。",
+                        handling: "義務感よりも「好き！」という気持ちを優先して。心ときめく時間が最大の癒しです。",
+                        action: "好きな香りのコスメを塗って、心地よさに浸ってみて。"
+                    },
+                    irritated: {
+                        hint: "人間関係の摩擦が原因かも。対立するのではなく、調和できるポイントを楽しく探して。",
+                        handling: "相手や自分の「心地よい部分」に目を向けて。愛のある選択がイライラを溶かします。",
+                        action: "鏡に映る自分に、にっこりと微笑みかけてみて。"
+                    },
+                    anxious: {
+                        hint: "迷いがあるのは大切な変化の時期だから。自分が納得できる道なら、どちらを選んでも大丈夫。",
+                        handling: "一人で抱え込まず、大切な人に相談を。共感してもらうことで不安は軽くなります。",
+                        action: "大好きなスイーツを、誰かと一緒に「美味しいね」と食べてみて。"
+                    },
+                    lonely: {
+                        hint: "人との繋がりを求めているサイン。心を開いて素直になれば、素敵なご縁が引き寄せられます。",
+                        handling: "コミュニケーションそのものを楽しんで。見返りを求めない交流が心を温めます。",
+                        action: "気になっている人に、一言だけ挨拶のメッセージを送ってみて。"
+                    }
+                }
+            },
+            {
+                number: 7,
+                name: "7. 戦車 (The Chariot)",
+                emoji: "🚜",
+                messages: {
+                    tired: {
+                        hint: "走り続けてガス欠気味かも。今はピットイン（休息）の時期。休むのも前進のうちです。",
+                        handling: "勢いだけで進まず、ペース配分を考えて。自分に「頑張ったね」と声を掛けてあげて。",
+                        action: "今日はお風呂にゆっくり浸かって、身体を労ってあげてみて。"
+                    },
+                    irritated: {
+                        hint: "思い通りに進まない焦りが敵。障害物があっても、目標が見えていれば必ず突破できます。",
+                        handling: "感情のブレーキ。エネルギーを怒りに浪費せず、物事を進めるパワーに集中させて。",
+                        action: "ウォーキングや掃除で身体を動かして、モヤモヤを発散してみて。"
+                    },
+                    anxious: {
+                        hint: "弱気になっていませんか？あなたには困難を跳ね返す強さがあります。自信を持って進んで。",
+                        handling: "迷うより「まずはやってみる」。行動することで、不安は新しい自信に変わります。",
+                        action: "ずっと後回しにしていた用事を、ひとつだけ片付けてみて。"
+                    },
+                    lonely: {
+                        hint: "今は一人で戦っていると感じるかも。でも、その姿は必ず誰かに勇気を与えていますよ。",
+                        handling: "自分の意思を貫く時。孤独を恐れず突き進む強さが、結果的に人を惹きつけます。",
+                        action: "自分の「やり遂げたいこと」をノートに力強く書いてみて。"
+                    }
+                }
+            },
+            {
+                number: 8,
+                name: "8. 力 (Strength)",
+                emoji: "🦁",
+                messages: {
+                    tired: {
+                        hint: "我慢しすぎていませんか？本当の強さは、弱さを認めること。自分を優しく扱ってあげて。",
+                        handling: "無理に感情を抑え込まず、自分の弱さも「よしよし」と手なずけるイメージで。",
+                        action: "ふわふわのタオルや毛布にくるまって、自分をリラックスさせてみて。"
+                    },
+                    irritated: {
+                        hint: "力で解決しようとしても逆効果。北風より太陽のような、温かく粘り強いアプローチを。",
+                        handling: "忍耐強さが試されています。深呼吸して、相手を許す心の「ゆとり」を持って。",
+                        action: "ペットや植物、ぬいぐるみを愛でて、優しい気持ちを思い出してみて。"
+                    },
+                    anxious: {
+                        hint: "あなたには、どんな困難も乗り越える内なる力があります。自分の底力を信じてみて。",
+                        handling: "焦らずじっくり向き合うこと。時間はかかっても、必ず状況をコントロールできます。",
+                        action: "温かいスープを飲んで、お腹の底からじんわり温まってみて。"
+                    },
+                    lonely: {
+                        hint: "孤独を恐れず、自分と向き合える強さを持っています。その静かな強さがあなたの魅力です。",
+                        handling: "他者に依存せず、自立することで心が安定します。あなたは一人でも輝けます。",
+                        action: "好きなドラマや映画を観て、自分の「好き」という感性を大切にしてみて。"
+                    }
+                }
+            },
+            {
+                number: 9,
+                name: "9. 隠者 (The Hermit)",
+                emoji: "🕯️",
+                messages: {
+                    tired: {
+                        hint: "外の賑やかさから少し離れましょう。一人静かに過ごす時間が、今は何よりの特効薬です。",
+                        handling: "答えは外ではなく、自分の内側にあります。静寂の中で心の声に耳を傾けて。",
+                        action: "照明を落とした部屋で、ただぼーっとする時間を5分だけ作ってみて。"
+                    },
+                    irritated: {
+                        hint: "周りの雑音が気になりすぎています。心の扉を少しだけ閉めて、自分の世界を守って。",
+                        handling: "冷静に事実を見つめ直しましょう。一歩引いた視点を持つことで、怒りは沈静化します。",
+                        action: "パズルや塗り絵など、一人で黙々と没頭できることをしてみて。"
+                    },
+                    anxious: {
+                        hint: "暗闇（不安）を恐れないで。あなたが持つ「経験の灯」が、足元をしっかり照らしてくれます。",
+                        handling: "焦って答えを出そうとせず、納得いくまで考え抜くことも大切。時間を味方につけて。",
+                        action: "過去の写真や日記を見返して、自分が歩んできた道を確認してみて。"
+                    },
+                    lonely: {
+                        hint: "その孤独は、自分自身を深く知るための神聖なプロセス。内面的な成長を遂げる時期です。",
+                        handling: "無理に人と関わらなくていい。自分との対話を楽しみ、魂のエネルギーを蓄えて。",
+                        action: "月や星を眺めながら、自分だけの静かな時間を味わってみて。"
+                    }
+                }
+            },
+            {
+                number: 10,
+                name: "10. 運命の輪 (Wheel of Fortune)",
+                emoji: "🎡",
+                messages: {
+                    tired: {
+                        hint: "「今はそういう時期」と割り切りましょう。運気の底にいるなら、あとは上がるだけです。",
+                        handling: "流れに身を任せて。無理に抗うより、新しい波が来るのをゆったり待つのが正解。",
+                        action: "今日は早めに布団に入って、あしたの新しい運気を迎えてみて。"
+                    },
+                    irritated: {
+                        hint: "タイミングが合わないだけ。あなたのせいでも誰のせいでもありません。風向きの変化を待って。",
+                        handling: "執着を手放すと、思わぬところからチャンスが届きます。変化を歓迎する準備を。",
+                        action: "窓を大きく開けて、お部屋の空気をガラッと入れ替えてみて。"
+                    },
+                    anxious: {
+                        hint: "チャンスの予兆が来ています。不安に囚われるより、幸運のサインを見逃さないで。",
+                        handling: "変化は進化の合図。どんな状況も、結果的にはあなたを良い方向へ運んでくれます。",
+                        action: "いつもと違う飲み物を買ったり、新しい音楽を聴いたりしてみて。"
+                    },
+                    lonely: {
+                        hint: "人との縁もサイクル。今は一人の時間でも、必ず素敵な出会いの波が巡ってきます。",
+                        handling: "タイミングを信頼しましょう。無理に探すより、自然な縁の流れを大切にして。",
+                        action: "季節を感じるお菓子や食材を食べて、今この瞬間を楽しんでみて。"
+                    }
+                }
+            },
+            {
+                number: 11,
+                name: "11. 正義 (Justice)",
+                emoji: "⚖️",
+                messages: {
+                    tired: {
+                        hint: "生活のバランスが崩れています。休息と活動の天秤を、意識的に水平に戻してみて。",
+                        handling: "感情論を一度脇に置いて、事実を冷静に整理して。客観性が心を落ち着かせます。",
+                        action: "溜まったレシートを整理したり、バッグの中身を整えたりしてみて。"
+                    },
+                    irritated: {
+                        hint: "「不公平だ」という不満かも。でも正しさは人それぞれ。自分にとっての正解を軸にして。",
+                        handling: "冷静さがトラブル解決の鍵。ジャッジせずに「そういうこともある」と中立に見て。",
+                        action: "今思っていることをリスト化して、整理整頓してみて。"
+                    },
+                    anxious: {
+                        hint: "誠実な道を選べば間違いありません。自分の良心に従うことで、本当の安心感が得られます。",
+                        handling: "原因と結果は繋がっています。丁寧な暮らしを心がけることで、不安は解消されます。",
+                        action: "契約書や大事な書類の隅々を、改めて確認してみて。"
+                    },
+                    lonely: {
+                        hint: "対等な関係を求めています。依存や支配ではなく、自立した個人としての繋がりを大切に。",
+                        handling: "適切な距離感が心地よさを生みます。孤独を感じるなら、距離が近すぎたのかも。",
+                        action: "人間関係の「境界線」を意識して、自分の時間をしっかり確保してみて。"
+                    }
+                }
+            },
+            {
+                number: 12,
+                name: "12. 吊るされた男 (The Hanged Man)",
+                emoji: "🙃",
+                messages: {
+                    tired: {
+                        hint: "今は動けない時かもしれません。でもそれは停滞ではなく、精神を深めている貴重な時間。",
+                        handling: "視点を変えてみましょう。逆さまの視点から見れば、日常も違った美しさが見えます。",
+                        action: "ストレッチで身体を逆さまにする動きを取り入れてみて。"
+                    },
+                    irritated: {
+                        hint: "身動きが取れない毎日にイライラしていませんか？今は「待つ」という修行の時期です。",
+                        handling: "耐えるのではなく、受容して。現状を受け入れることで、新しい視界が開けます。",
+                        action: "ゆっくりと時間をかけて、煮込み料理や手仕事に集中してみて。"
+                    },
+                    anxious: {
+                        hint: "犠牲になっていると感じるかも。でもその献身は、必ずもっと大きな実りとなって戻ります。",
+                        handling: "手放すことで楽になります。今のこだわりを一度手放して、流れに任せてみて。",
+                        action: "古いものを一つ手放して、心にスペースを作ってみて。"
+                    },
+                    lonely: {
+                        hint: "自分が置いていかれている気分かも。でも今は内面の宝物を探すチャンス。焦らなくて大丈夫。",
+                        handling: "静観する強さを持って。今は自分から動くより、周囲の変化をじっと観察して。",
+                        action: "お気に入りの音楽に耳を傾けて、音の世界に浸ってみて。"
+                    }
+                }
+            },
+            {
+                number: 13,
+                name: "13. 死神 (Death)",
+                emoji: "💀",
+                messages: {
+                    tired: {
+                        hint: "限界が来ています。古いやり方や習慣を終わらせ、新しい自分を迎え入れる準備を。",
+                        handling: "「おしまい」を認める勇気を。終わりは再生への第一歩であり、最大のヒーリングです。",
+                        action: "使い古した小物を新しいものに買い替えて、気分を一新してみて。"
+                    },
+                    irritated: {
+                        hint: "変わらない現状への苛立ちかも。一度リセットが必要です。未練を断ち切る強さを持って。",
+                        handling: "強制終了は進化の合図。ダメなものはダメと諦めることで、次への道が見えます。",
+                        action: "スマホの不要なアプリや連絡先を整理して、スッキリしてみて。"
+                    },
+                    anxious: {
+                        hint: "変化を怖がらないで。今の状況が終わることは、輝かしい次章が始まるための序曲です。",
+                        handling: "執着を手放しましょう。空いた場所には、必ずもっと素敵な何かが入ってきます。",
+                        action: "お部屋の掃除をして、不要なものをバッサリ捨ててみて。"
+                    },
+                    lonely: {
+                        hint: "関係性が変わる過渡期です。離れていく縁に執着せず、新しい出会いの準備を始めて。",
+                        handling: "脱皮の時。過去の自分に感謝して別れを告げ、まっさらな自分を楽しんで。",
+                        action: "髪型やメイクを少しだけ変えて、新しい自分を演出してみて。"
+                    }
+                }
+            },
+            {
+                number: 14,
+                name: "14. 節制 (Temperance)",
+                emoji: "🏺",
+                messages: {
+                    tired: {
+                        hint: "無理しすぎず、程よいバランスを取り戻して。中庸（ちょうど良さ）があなたを救います。",
+                        handling: "自分と周囲、仕事と休息。無理に分けるのではなく、上手に混ぜ合わせる工夫を。",
+                        action: "冷たい水と熱いお湯を混ぜた白湯を、ゆっくり飲んでみて。"
+                    },
+                    irritated: {
+                        hint: "極端に考えすぎていませんか？白か黒かではなく、間のグレーを許せる余裕を持って。",
+                        handling: "急がば回れ。時間をかけてゆっくり馴染ませていくスタイルが、今のあなたには最適。",
+                        action: "お気に入りの入浴剤を混ぜたお風呂で、じっくり温まってみて。"
+                    },
+                    anxious: {
+                        hint: "心と身体の循環を整えれば、不安は消えます。流れが滞っていないか見直してみて。",
+                        handling: "浄化を意識して。溜まった感情を外へ流し、新鮮なエネルギーを取り入れましょう。",
+                        action: "いつもより多めに水分を摂って、身体の巡りを良くしてみて。"
+                    },
+                    lonely: {
+                        hint: "誰かと完全に分かり合えなくても、繋がれる部分はあります。ささやかな交流を大切に。",
+                        handling: "穏やかな対話を心がけて。熱すぎず冷めすぎない距離感が、今の心を安定させます。",
+                        action: "メールや手紙を、言葉を選びながら丁寧に書いてみて。"
+                    }
+                }
+            },
+            {
+                number: 15,
+                name: "15. 悪魔 (The Devil)",
+                emoji: "😈",
+                messages: {
+                    tired: {
+                        hint: "欲望に素直になっていい時期です。「〜すべき」を捨てて、やりたいように振る舞ってみて。",
+                        handling: "たまには自分を甘やかして「ダメな私」を楽しんで。中毒性のある癒しも今日だけはOK。",
+                        action: "大好きなジャンクフードやお菓子を、思いっきり楽しんでみて。"
+                    },
+                    irritated: {
+                        hint: "何かに強く執着しているのかも。その「こだわり」があなたを縛る鎖になっているのかも。",
+                        handling: "誘惑に負けても自分を責めないで。人間らしさを受け入れることで、怒りは和らぎます。",
+                        action: "時間を忘れてゲームや読書など、何かに「没頭」してみて。"
+                    },
+                    anxious: {
+                        hint: "見えない鎖で縛られている気分？でもその鎖、本当は自分で外せる緩いものですよ。",
+                        handling: "不安の正体を直視して。実体のない恐怖に怯えるより、現実の欲望を満たしてあげて。",
+                        action: "夜更かしして好きな動画を観るなど、自分を解放してみて。"
+                    },
+                    lonely: {
+                        hint: "寂しさを埋めるための依存に注意。でも、今はその温もりに頼ってもいい時かもしれません。",
+                        handling: "ドロドロした感情も自分の一部。綺麗事で済まさない自分を、面白がってみて。",
+                        action: "濃いめのメイクやファッションで、いつもと違う自分を楽しんでみて。"
+                    }
+                }
+            },
+            {
+                number: 16,
+                name: "16. 塔 (The Tower)",
+                emoji: "⚡",
+                messages: {
+                    tired: {
+                        hint: "もう限界ですね。一度すべて壊してしまいましょう。更地になれば、再構築は簡単です。",
+                        handling: "ショックな出来事も解放のサイン。古い殻を壊して、本当の自分に出会う転換点です。",
+                        action: "要らない紙や段ボールをビリビリに破いて、豪快に捨ててみて。"
+                    },
+                    irritated: {
+                        hint: "爆発寸前！溜め込んだ感情を安全に吐き出す場所が必要です。溜めずに外へ出して。",
+                        handling: "我慢の限界がチャンス。現状を打破するエネルギーに変えて、古い壁を打ち砕いて。",
+                        action: "カラオケや屋上で、今日だけは大きな声を出してみて。"
+                    },
+                    anxious: {
+                        hint: "予期せぬ変化も大丈夫。あなたにはゼロから立ち上がれる力があることを思い出して。",
+                        handling: "突然の変化は、あなたを不自由な価値観から救い出すための雷光のようなものです。",
+                        action: "家具の配置をガラッと変える模様替えを計画してみて。"
+                    },
+                    lonely: {
+                        hint: "価値観がひっくり返るような体験がありそう。孤独だと思っていた場所が、実は自由だったり。",
+                        handling: "プライドや殻を自分から打ち破って。裸の心で接すれば、真の共鳴者が現れます。",
+                        action: "今まで絶対選ばなかった派手な色の小物を使ってみて。"
+                    }
+                }
+            },
+            {
+                number: 17,
+                name: "17. 星 (The Star)",
+                emoji: "⭐",
+                messages: {
+                    tired: {
+                        hint: "希望の光が見えてきました。今は暗闇の中にいても、出口はすぐそこ。明るい未来を信じて。",
+                        handling: "理想の姿を思い描いてみて。純粋な願いが心に潤いを与え、パワーを回復させます。",
+                        action: "夜空を見上げて、一番輝いている星に願いごとをしてみて。"
+                    },
+                    irritated: {
+                        hint: "些細なことに目くじらを立てず、広い視点を持って。あなたの理想を追い求めてみて。",
+                        handling: "水に流すイメージ。キラキラした浄化の光が、あなたのイライラを洗い流してくれます。",
+                        action: "キラキラ光るアクセサリーを身につけて、気分を上げてみて。"
+                    },
+                    anxious: {
+                        hint: "大丈夫、星があなたを導いています。直感を信じて、明るい見通しだけを持ち続けて。",
+                        handling: "才能が開花するチャンス。不安よりも「なんかワクワクする」感覚を優先させてみて。",
+                        action: "将来の楽しい計画を、手帳にワクワクしながら書いてみて。"
+                    },
+                    lonely: {
+                        hint: "遠くの誰かや、未来のあなたと繋がっている感覚を大切に。孤独を感じても一人ではありません。",
+                        handling: "オープンな心でいれば、同志が光に導かれて集まります。あなたの輝きを隠さないで。",
+                        action: "「理想の自分」になったつもりで、贅沢な時間を過ごしてみて。"
+                    }
+                }
+            },
+            {
+                number: 18,
+                name: "18. 月 (The Moon)",
+                emoji: "🌙",
+                messages: {
+                    tired: {
+                        hint: "原因不明のモヤモヤは、揺らぎの時期だから。無理に整理せず、曖昧なままにしておいて。",
+                        handling: "見えなくていいものもあります。月の光のように、柔らかく実体をぼかしてみて。",
+                        action: "キャンドルの灯りや間接照明だけで、静かに過ごしてみて。"
+                    },
+                    irritated: {
+                        hint: "不安が形を変えてイライラに。自分の本当の「怖さ」を優しく見つめてあげて。",
+                        handling: "夜明け前が一番暗いもの。今の混乱は脱皮の直前。静かにやり過ごすのが賢明です。",
+                        action: "アロマやお香を焚いて、ミステリアスな香りに包まれてみて。"
+                    },
+                    anxious: {
+                        hint: "不安は妄想が生み出した影かも。月光で照らせば、正体は案外可愛いものかもしれません。",
+                        handling: "直感や夢からのサインに耳を澄ませて。潜在意識の中に、解決への宝物が眠っています。",
+                        action: "見た夢を書き留めたり、不思議なシンクロニシティを探してみて。"
+                    },
+                    lonely: {
+                        hint: "心細い夜でも、月があなたの影に寄り添っています。寂しさも豊かな感性の一部です。",
+                        handling: "隠された想いが浮上する時。一人きりの場所で、思いっきり泣いたり笑ったりしてみて。",
+                        action: "月光浴をするイメージで、窓辺で深呼吸をしてみて。"
+                    }
+                }
+            },
+            {
+                number: 19,
+                name: "19. 太陽 (The Sun)",
+                emoji: "☀️",
+                messages: {
+                    tired: {
+                        hint: "とにかく明るく！深刻にならないで。笑顔を作れば、脳が「楽しい」と信じて元気が出ます。",
+                        handling: "子供のように無邪気に遊んでみて。お日様の光を浴びるだけで、パワーは全回復します。",
+                        action: "公園など日当たりの良い場所で、日光浴をしてみて。"
+                    },
+                    irritated: {
+                        hint: "そんなちっぽけな悩み、笑い飛ばしちゃいましょう！あなたの太陽のような明るさが解決の鍵。",
+                        handling: "オープンにいきましょう。隠し事をせず明るく振る舞えば、陰湿な空気は吹き飛びます。",
+                        action: "お笑い番組や楽しい動画を観て、お腹の底から笑ってみて。"
+                    },
+                    anxious: {
+                        hint: "何も心配いりません。最強のカードです！すべては輝かしい成功に向かっています。自信を持って。",
+                        handling: "祝福の時。ポジティブな言葉を自分に掛け続けて。あなたの未来は明るさでいっぱいです。",
+                        action: "「私は最高に運がいい！」と声に出して、3回唱えてみて。"
+                    },
+                    lonely: {
+                        hint: "あなたは皆から愛される太陽です。自分から輪に入れば、周りはパッと明るくなります。",
+                        handling: "ストレートな愛情表現が吉。照れずに素直な想いを大切な人に伝えてみて。",
+                        action: "明るいオレンジや黄色の小物を、お守り代わりに持ってみて。"
+                    }
+                }
+            },
+            {
+                number: 20,
+                name: "20. 審判 (Judgement)",
+                emoji: "🎺",
+                messages: {
+                    tired: {
+                        hint: "復活のファンファーレ！諦めかけていたことや、忘れていた情熱が再び燃え上がる予感。",
+                        handling: "過去の自分を許し、再定義するタイミング。ここまでの努力はすべて報われます。",
+                        action: "昔ハマっていた趣味や好きだったことを、もう一度やってみて。"
+                    },
+                    irritated: {
+                        hint: "決着の時。いつまでも過去の怒りに囚われないで。新しいステージへの扉が開いています。",
+                        handling: "許すことで、あなたが自由になれます。誰かのためではなく、自分のために過去を解放して。",
+                        action: "朝一番に新鮮な空気を胸いっぱいに吸い込んで、目覚めを感じてみて。"
+                    },
+                    anxious: {
+                        hint: "良い知らせが届く予感。目覚めの時です。不安な悪夢から覚め、現実を動かす勇気を持って。",
+                        handling: "変化（コール）に応えて。それはあなたがレベルアップするための神聖な呼び出しです。",
+                        action: "スマートフォンの着信音や通知音を、明るい音に変えてみて。"
+                    },
+                    lonely: {
+                        hint: "再会や復縁の兆し。懐かしい人からの連絡や、失った絆が戻るかもしれません。",
+                        handling: "心の声に従って連絡してみて。素直なメッセージは、時を超えて相手に届きます。",
+                        action: "ずっと気にかかっていた友人に、思い切って連絡してみて。"
+                    }
+                }
+            },
+            {
+                number: 21,
+                name: "21. 世界 (The World)",
+                emoji: "🌎",
+                messages: {
+                    tired: {
+                        hint: "一つのサイクルが完璧に完成しました。お疲れさま！今はただ、達成感に包まれて休んで。",
+                        handling: "あなたは十分やり遂げました。何も欠けていない「完全な自分」をたっぷり褒めてあげて。",
+                        action: "自分への最高のご褒美を、今日だけは奮発して買ってみて。"
+                    },
+                    irritated: {
+                        hint: "視野を遥か彼方へ広げてみて。世界は果てしなく、今の悩みも全宇宙から見れば小さな粒子です。",
+                        handling: "すべてを受け入れる包容力。異なる価値観も「これも世界の一部」と楽しむ余裕を持って。",
+                        action: "宇宙や海の壮大なドキュメンタリーを観て、旅人の気分を味わってみて。"
+                    },
+                    anxious: {
+                        hint: "ハッピーエンドは約束されています。物語の最後は最高になると信じて、ゆったり構えていて。",
+                        handling: "統合の時。バラバラだったピースがはまり、自分の中のパズルが完成する安心感を味わって。",
+                        action: "お部屋の中でくるりと一周回って、「世界は私を中心に回っている」と感じてみて。"
+                    },
+                    lonely: {
+                        hint: "あなたは世界と一体です。物理的に一人でも、宇宙全体の愛と常に繋がっています。",
+                        handling: "完成された孤独。一人でいることの「完璧な自由」と「美しさ」を噛み締めてみて。",
+                        action: "世界のどこかへ想いを馳せて、行きたい場所をリサーチしてみて。"
+                    }
+                }
+            }
+        ];
+
+        // Elements
+        const drawBtn = document.getElementById('draw-btn');
+        const btnText = drawBtn.querySelector('.btn-text');
+        const loader = drawBtn.querySelector('.loader');
+        const resultSection = document.getElementById('result-section');
+        const cardDisplay = resultSection.querySelector('.card-display');
+        const cardNameEl = document.getElementById('card-name');
+        const cardEmojiEl = document.getElementById('card-emoji');
+        const hintTextEl = document.getElementById('hint-text');
+        const handlingTextEl = document.getElementById('handling-text');
+        const actionTextEl = document.getElementById('action-text');
+
+        // Logic
+        drawBtn.addEventListener('click', () => {
+            // Get selected category
+            const categoryInput = document.querySelector('input[name="feeling"]:checked');
+            if (!categoryInput) return;
+            const selectedCategory = categoryInput.value;
+
+            // UI Loading state
+            drawBtn.disabled = true;
+            btnText.style.opacity = '0';
+            loader.style.display = 'block';
+            resultSection.classList.remove('visible');
+
+            // Simulate "shuffling" delay
+            setTimeout(() => {
+                // Pick random card
+                const randomIndex = Math.floor(Math.random() * cards.length);
+                const card = cards[randomIndex];
+                const messages = card.messages[selectedCategory];
+
+                // Update content
+                cardNameEl.textContent = card.name;
+                cardEmojiEl.textContent = card.emoji;
+
+                if (messages) {
+                    hintTextEl.textContent = messages.hint;
+                    handlingTextEl.textContent = messages.handling;
+                    actionTextEl.textContent = messages.action;
+                }
+
+                // Show result
+                drawBtn.disabled = false;
+                btnText.style.opacity = '1';
+                loader.style.display = 'none';
+                resultSection.classList.add('visible');
+
+                // Scroll to result
+                setTimeout(() => {
+                    resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+
+            }, 800);
+        });
+    </script>
+</body>
+
+</html>
